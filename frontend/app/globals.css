@@ -2,77 +2,29 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── design tokens (mirrors standalone.html :root) ─────────────── */
 :root {
-  color-scheme: light;
-  --bg: #ffffff;
-  --surface: #ffffff;
-  --surface-accent: #fef3c7;
-  --surface-muted: #f9fafb;
-  --border: 0 0% 0% / 0.10;            /* rgba(0,0,0,0.10) */
-  --text: 0 0% 10%;                    /* #1a1a1a */
-  --muted: 0 0% 42%;                   /* #6b7280 */
-  --info: 212 100% 27%;                /* #0c447c */
-  --link: 217 91% 60%;                 /* #2563eb */
-  --danger-bg: 0 86% 96%;              /* #fde8e8 */
-  --danger-fg: 0 74% 36%;              /* #9b1c1c */
-  --success-bg: 134 62% 92%;           /* #e6f4ea */
-  --success-fg: 134 67% 27%;           /* #1e6b3a */
-  --warning-bg: 46 96% 89%;            /* #fef3c7 */
-  --warning-fg: 36 89% 32%;            /* #92560a */
-  --radius-lg: 12px;
-
-  /* HSL-only accessors used by shadcn / Tailwind */
-  --bg: 0 0% 100%;
+  color-scheme: light dark;
+  --page: #f6f7f9; --card: #ffffff; --soft: #eef1f5; --line: #d9dee6;
+  --ink: #17202c; --dim: #566173; --accent: #1f5fbf; --on-accent: #ffffff;
+  --good: #1a6b3c; --good-soft: #e3f4ea; --bad: #a3261d; --bad-soft: #fdeceb;
+  --warn: #7a4c00; --warn-soft: #fdf2d8;
 }
-
-/* HSL form for tokens above (Tailwind hsl(var(--x)) expects this format) */
-@layer base {
+@media (prefers-color-scheme: dark) {
   :root {
-    --bg: 0 0% 100%;
-    --surface: 0 0% 100%;
-    --surface-accent: 46 96% 89%;
-    --surface-muted: 0 0% 98%;
-    --text: 0 0% 10%;
-    --muted: 0 0% 42%;
-    --info: 212 100% 27%;
-    --link: 217 91% 60%;
-    --danger-bg: 0 86% 96%;
-    --danger-fg: 0 74% 36%;
-    --success-bg: 134 62% 92%;
-    --success-fg: 134 67% 27%;
-    --warning-bg: 46 96% 89%;
-    --warning-fg: 36 89% 32%;
-    --border: 0 0% 0% / 0.18;
+    --page: #10151c; --card: #18202a; --soft: #222c38; --line: #334050;
+    --ink: #e8edf4; --dim: #a3b0c0; --accent: #7db0ff; --on-accent: #0d1a2c;
+    --good: #7fd6a0; --good-soft: #17352a; --bad: #ff9d94; --bad-soft: #40201f;
+    --warn: #f3c669; --warn-soft: #3a2d12;
   }
 }
-
-* {
-  box-sizing: border-box;
+@layer base {
+  body { @apply bg-page text-ink antialiased; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 }
-
-html,
-body {
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  background: hsl(var(--bg));
-  color: hsl(var(--text));
-  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.45;
-  min-height: 100vh;
-}
-
-@layer utilities {
-  .border-hairline {
-    border-style: solid;
-    border-width: 0.5px;
-  }
-  .text-muted-foreground {
-    color: hsl(var(--muted));
-  }
+@layer components {
+  .card { @apply rounded-xl border border-line bg-card p-5; }
+  .field { @apply mt-1 w-full rounded-lg border border-line bg-card px-3 py-2 text-sm text-ink; }
+  .label { @apply block text-sm font-medium; }
+  .btn { @apply rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-on-accent disabled:opacity-50; }
+  .btn-quiet { @apply rounded-lg border border-line bg-card px-3 py-1.5 text-sm hover:bg-soft disabled:opacity-50; }
 }

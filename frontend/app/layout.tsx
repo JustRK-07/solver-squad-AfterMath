@@ -1,21 +1,17 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AfterMath — memory is the product",
-  description: "On-call SRE agent that learns from every outage.",
+  title: "AfterMath",
+  description: "Incident response that learns from recorded outcomes",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className="bg-bg text-text font-sans antialiased">
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

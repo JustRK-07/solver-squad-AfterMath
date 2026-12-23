@@ -1,0 +1,32 @@
+{
+  "note": "Written by hand as new wordings of the five sample patterns. 'dev' chose the match threshold; 'test' did not.",
+  "dev": [
+    ["db-pool-exhaustion", "Payments API", "Checkout returns 503 and every database connection is in use"],
+    ["db-pool-exhaustion", "Billing", "Requests time out waiting for a free DB connection, latency through the roof"],
+    ["cert-expiry", "API Gateway", "Browsers reject our site: certificate has expired"],
+    ["cert-expiry", "Partner API", "TLS handshake errors from all clients since midnight"],
+    ["worker-memory-leak", "Recommendation Worker", "Worker keeps getting killed for using too much memory and the queue is growing"],
+    ["worker-memory-leak", "Image Resizer", "Pods in CrashLoopBackOff, exit code 137, OOM"],
+    ["auth-429-surge", "Auth Service", "Sign-in requests rate limited with 429 as traffic spikes"],
+    ["auth-429-surge", "Login", "Too many requests errors on login, clients keep retrying"],
+    ["replica-lag", "Orders API", "Customers do not see the order they just placed; replica is behind"],
+    ["replica-lag", "Profile Service", "Saved changes disappear on refresh, read replica lag 9s"]
+  ],
+  "test": [
+    ["db-pool-exhaustion", "Payments API", "503s on charge endpoint, pool shows 100 of 100 active connections"],
+    ["db-pool-exhaustion", "Invoices", "p99 latency climbing, connection pool maxed out by a reporting query"],
+    ["db-pool-exhaustion", "Payments API", "Payments down, cannot acquire a database connection"],
+    ["cert-expiry", "API Gateway", "SSL errors on every HTTPS call, ERR_CERT_DATE_INVALID"],
+    ["cert-expiry", "Webhook Relay", "Outbound webhooks failing: x509 certificate expired"],
+    ["cert-expiry", "Mobile API", "Apps cannot connect, handshake failure across all endpoints"],
+    ["worker-memory-leak", "Recommendation Worker", "Recommendation jobs stuck, pods OOMKilled every few minutes"],
+    ["worker-memory-leak", "Search Indexer", "Indexer memory climbs until the container is killed, then it restarts"],
+    ["worker-memory-leak", "Recommendation Worker", "CrashLoopBackOff on the embedding worker, backlog building"],
+    ["auth-429-surge", "Auth Service", "Users locked out: login returns 429 during the sale"],
+    ["auth-429-surge", "Auth Service", "Token endpoint throttling, retry storm from the mobile app"],
+    ["auth-429-surge", "SSO", "Logins rejected with too many requests at peak traffic"],
+    ["replica-lag", "Orders API", "Order page shows old status after checkout"],
+    ["replica-lag", "Inventory", "Stock counts are stale, database replica lag at 20 seconds"],
+    ["replica-lag", "Orders API", "Read after write returns outdated data"]
+  ]
+}

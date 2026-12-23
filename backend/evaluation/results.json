@@ -1,0 +1,136 @@
+{
+  "simulation": {
+    "worlds": 32,
+    "incidents_per_world": 150,
+    "policies": {
+      "no_memory": {
+        "label": "No memory: try fixes in random order",
+        "attempts": 2.509,
+        "first_try": 0.327,
+        "repeated_bad": 1.03,
+        "after_change": 2.592,
+        "extra_attempts_vs_full": 0.78,
+        "extra_attempts_ci95": [
+          0.734,
+          0.823
+        ]
+      },
+      "copy_similar": {
+        "label": "Copy the fix from the most similar past success",
+        "attempts": 2.014,
+        "first_try": 0.561,
+        "repeated_bad": 0.576,
+        "after_change": 2.65,
+        "extra_attempts_vs_full": 0.285,
+        "extra_attempts_ci95": [
+          0.26,
+          0.309
+        ]
+      },
+      "copy_latest": {
+        "label": "Copy the latest success for this kind of incident",
+        "attempts": 1.763,
+        "first_try": 0.679,
+        "repeated_bad": 0.347,
+        "after_change": 2.172,
+        "extra_attempts_vs_full": 0.034,
+        "extra_attempts_ci95": [
+          0.018,
+          0.051
+        ]
+      },
+      "copy_latest_merged": {
+        "label": "Copy the latest success, using AfterMath's merged patterns",
+        "attempts": 1.744,
+        "first_try": 0.685,
+        "repeated_bad": 0.328,
+        "after_change": 2.111,
+        "extra_attempts_vs_full": 0.015,
+        "extra_attempts_ci95": [
+          0.003,
+          0.026
+        ]
+      },
+      "no_reviewer": {
+        "label": "AfterMath without the Reviewer",
+        "attempts": 1.815,
+        "first_try": 0.644,
+        "repeated_bad": 0.397,
+        "after_change": 2.416,
+        "extra_attempts_vs_full": 0.085,
+        "extra_attempts_ci95": [
+          0.066,
+          0.106
+        ]
+      },
+      "no_merging": {
+        "label": "AfterMath without merging patterns",
+        "attempts": 1.754,
+        "first_try": 0.678,
+        "repeated_bad": 0.332,
+        "after_change": 2.15,
+        "extra_attempts_vs_full": 0.025,
+        "extra_attempts_ci95": [
+          0.014,
+          0.037
+        ]
+      },
+      "no_change_log": {
+        "label": "AfterMath without the change log",
+        "attempts": 1.733,
+        "first_try": 0.685,
+        "repeated_bad": 0.312,
+        "after_change": 2.095,
+        "extra_attempts_vs_full": 0.004,
+        "extra_attempts_ci95": [
+          -0.0,
+          0.009
+        ]
+      },
+      "aftermath": {
+        "label": "AfterMath, full team",
+        "attempts": 1.729,
+        "first_try": 0.685,
+        "repeated_bad": 0.308,
+        "after_change": 2.073,
+        "extra_attempts_vs_full": 0.0,
+        "extra_attempts_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "oracle": {
+        "label": "Perfect knowledge (upper limit)",
+        "attempts": 1.327,
+        "first_try": 0.869,
+        "repeated_bad": 0.073,
+        "after_change": 1.387,
+        "extra_attempts_vs_full": -0.402,
+        "extra_attempts_ci95": [
+          -0.423,
+          -0.381
+        ]
+      }
+    }
+  },
+  "matching": {
+    "threshold": 0.2,
+    "source": "https://raw.githubusercontent.com/danluu/post-mortems/630562e55281ff28961704e8042a7dc9569a96e7/README.md",
+    "dev": {
+      "queries": 10,
+      "correct": 8,
+      "wrong": 1,
+      "missed": 1,
+      "real_outages": 121,
+      "false_matches": 0
+    },
+    "test": {
+      "queries": 15,
+      "correct": 12,
+      "wrong": 0,
+      "missed": 3,
+      "real_outages": 118,
+      "false_matches": 0
+    }
+  }
+}

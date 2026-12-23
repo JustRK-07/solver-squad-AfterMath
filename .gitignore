@@ -24,3 +24,12 @@ tsconfig.tsbuildinfo
 Thumbs.db
 .vscode/
 .idea/
+
+# AfterMath
+*.db
+*.db-*
+.coverage
+test-results/
+playwright-report/
+*.tsbuildinfo
+next-env.d.ts

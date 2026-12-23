@@ -1,0 +1,23 @@
+# There is no login, so ports are published on this computer only.
+services:
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    environment:
+      AFTERMATH_TODAY: ${AFTERMATH_TODAY-2026-06-07}
+      AFTERMATH_ALLOW_RESET: ${AFTERMATH_ALLOW_RESET:-true}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o}
+    volumes: ["memory:/memory"]
+    ports: ["127.0.0.1:8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  frontend:
+    build: ./frontend
+    environment: { BACKEND_URL: "http://backend:8000" }
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: { backend: { condition: service_healthy } }
+volumes:
+  memory:

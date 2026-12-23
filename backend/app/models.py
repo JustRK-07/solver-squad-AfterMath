@@ -1,143 +1,160 @@
-"""Pydantic models — the API contract (BUILD_PLAN.md §4).
-
-These MIRROR the TypeScript DTOs in frontend/lib/types.ts. The two must stay in
-sync by hand: when you change a field here, change it there. Field names are
-camelCase on the wire (alias) so the Next.js frontend consumes them unchanged.
-"""
+"""Domain records and the camelCase API contract."""
 
 from __future__ import annotations
 
-from enum import Enum
-from typing import Any, Literal, Optional
+from datetime import date
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from pydantic.alias_generators import to_camel
 
+Outcome = Literal["success", "failure"]
+Band = Literal["high", "medium", "low"]
+Trend = Literal["untested", "improving", "steady", "weakening", "failing"]
+Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
+ShortText = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 
-class _Camel(BaseModel):
-    """Base: serialize/accept camelCase to match the TS frontend."""
 
+class Camel(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
 
 
-class Outcome(str, Enum):
-    success = "success"
-    failure = "failure"
+# ── stored records ───────────────────────────────────────────────────────────
+class Mitigation(Camel):
+    id: str
+    title: str
+    steps: list[str] = Field(default_factory=list)
+    component: str = ""
 
 
-Freshness = Literal["stable", "strengthening", "weakening", "stale"]
-ConfidenceBand = Literal["high", "medium", "low"]
-
-
-# ── Incoming ──────────────────────────────────────────────────────────────────
-class IncidentInput(_Camel):
-    service: str
-    symptom: str
-
-
-class DiagnoseRequest(_Camel):
-    input: IncidentInput
-    use_memory: bool = True
-
-
-class OutcomeReport(_Camel):
-    incident_input: IncidentInput
-    applied_fix: str
-    outcome: Outcome
-    mttr_minutes: int
-
-
-class OutcomeRequest(_Camel):
-    outcome_report: OutcomeReport
-
-
-# ── Outgoing ──────────────────────────────────────────────────────────────────
-class EvidenceItem(_Camel):
-    incident_id: str
-    date: str
-    outcome: Outcome
-    freshness: Optional[Freshness] = None
-    snippet: str
-    # ── enrichment for the console UI (Scenario.retrieved / top) ──
-    title: str = ""
-    service: str = ""
-    similarity: int = 0                   # 0–100 relevance %
-    mttr_minutes: int = 0
-    root_cause: str = ""
-    resolution: str = ""
-
-
-class RemediationStep(_Camel):
-    order: int
-    text: str
-    sources: list[str] = Field(default_factory=list)   # cited incident ids (§6)
-
-
-class MttrHistory(_Camel):
-    mttr: list[int] = Field(default_factory=list)       # chronological MTTR (minutes)
-    labels: list[str] = Field(default_factory=list)     # incident ids, same order
-
-
-class DiagnosisResult(_Camel):
-    root_cause: str
-    recommended_fix: str
-    avoid: list[str] = Field(default_factory=list)
-    supporting_incident_ids: list[str] = Field(default_factory=list)
-    confidence: int                       # 0–100, COMPUTED (core/confidence.py)
-    confidence_band: ConfidenceBand
-    freshness_warning: Optional[str] = None
-    verified: bool
-    evidence: list[EvidenceItem] = Field(default_factory=list)
-    rationale: str
-    # ── enrichment for the console UI ──
-    steps: list[RemediationStep] = Field(default_factory=list)
-    mttr_minutes: int = 0                  # representative (median of matched incidents)
-    history: MttrHistory = Field(default_factory=MttrHistory)
-
-
-class ObservationView(_Camel):
-    pattern: str
-    successes: int
-    failures: int
-    freshness: Freshness
-    days_since_last_evidence: int
-    mttr_trend: list[int] = Field(default_factory=list)
-
-
-# ── Internal (not serialized to the UI) ───────────────────────────────────────
-class IncidentRecord(BaseModel):
-    """A seed/resolved incident. snake_case to match aftermath-seed.json."""
+class Incident(Camel):
+    """One attempt to fix one incident, and how it went."""
 
     id: str
     service: str
     symptom: str
+    pattern: str
     root_cause: str
-    fix: str
+    mitigation_id: str
     outcome: Outcome
     mttr_minutes: int
-    date: str
-    lesson: Optional[str] = None
-    tags: list[str] = Field(default_factory=list)
-    retain_text: str
+    date: date
+    lesson: str = ""
+    follow_up_id: str | None = None
+    diagnosis_id: str | None = None
 
 
-class ReflectResult(BaseModel):
-    """Agent reasoning BEFORE confidence is computed."""
-
-    root_cause: str
-    recommended_fix: str
-    avoid: list[str] = Field(default_factory=list)
-    supporting_incident_ids: list[str] = Field(default_factory=list)
-    rationale: str
-    steps: list[RemediationStep] = Field(default_factory=list)   # ordered, with sources (§6)
+class Change(Camel):
+    id: str
+    date: date
+    component: str
+    description: str
 
 
-class ObservationMeta(BaseModel):
-    """Consolidated memory metadata feeding the confidence formula (§5)."""
+# ── requests ─────────────────────────────────────────────────────────────────
+class DiagnoseRequest(Camel):
+    service: ShortText
+    symptom: Text
+    use_memory: bool = True
+    # The previous diagnosis of the same ongoing incident, so failed fixes are not repeated.
+    continues: ShortText | None = None
 
+
+class OutcomeRequest(Camel):
+    diagnosis_id: ShortText
+    mitigation_id: ShortText | None = None
+    new_fix: Text | None = None
+    root_cause: Text | None = None
+    outcome: Outcome
+    mttr_minutes: int = Field(ge=1, le=7 * 24 * 60)
+    notes: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)] = ""
+
+
+class ChangeRequest(Camel):
+    component: ShortText
+    description: Text
+
+
+# ── responses ────────────────────────────────────────────────────────────────
+class Recalled(Camel):
+    incident_id: str
+    service: str
+    symptom: str
     pattern: str
-    n: int                                # proof count
+    outcome: Outcome
+    date: date
+    mttr_minutes: int
+    similarity: float
+    shared_terms: list[str]
+
+
+class Assessment(Camel):
+    """What memory says about one mitigation, today."""
+
+    mitigation: Mitigation
     successes: int
     failures: int
-    freshness: Freshness
-    days_since_last_evidence: int
+    confidence: int
+    band: Band
+    trend: Trend
+    evidence_weight: float
+    incident_ids: list[str]
+    last_used: date | None
+    median_success_minutes: int | None
+    change_ids: list[str] = Field(default_factory=list)
+    proposed_by: list[str] = Field(default_factory=list)
+
+
+class Option(Camel):
+    assessment: Assessment
+    status: Literal["recommended", "vetoed", "alternative"]
+    reasons: list[str] = Field(default_factory=list)
+
+
+class TraceStep(Camel):
+    agent: str
+    action: str
+    detail: str
+    duration_ms: float
+    data: dict[str, Any] = Field(default_factory=dict)
+
+
+class Diagnosis(Camel):
+    id: str
+    service: str
+    symptom: str
+    use_memory: bool
+    severity: Literal["critical", "high", "medium"]
+    signals: list[str]
+    verdict: Literal["proven", "tentative", "untested", "no_safe_fix", "novel", "no_memory"]
+    pattern: str | None
+    match_strength: float
+    root_cause: str | None
+    options: list[Option]
+    recalled: list[Recalled]
+    citations: list[str]
+    warnings: list[str]
+    summary: str
+    summary_source: Literal["rules", "llm"]
+    checklist: list[str]
+    tried: list[str] = Field(default_factory=list)
+    trace: list[TraceStep]
+
+    @property
+    def recommended(self) -> Assessment | None:
+        return next((o.assessment for o in self.options if o.status == "recommended"), None)
+
+
+class OutcomeResult(Camel):
+    incident: Incident
+    before: Assessment | None
+    after: Assessment
+    trace: list[TraceStep]
+
+
+class PatternMemory(Camel):
+    pattern: str
+    root_cause: str
+    services: list[str]
+    incidents: list[Incident]
+    assessments: list[Assessment]
